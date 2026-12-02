@@ -7,7 +7,7 @@ interface AboutFaqProps {
     subtitle?: string;
     title?: string;
     description?: string;
-    image?: string;
+    image?: string | { url?: string; publicId?: string };
     items?: {
       id: number;
       question: string;
@@ -63,10 +63,16 @@ const AboutFaq = ({ data }: AboutFaqProps) => {
     ],
   };
 
+  const resolvedImage =
+    data?.image && typeof data.image === "object"
+      ? data.image.url || defaultData.image
+      : data?.image || defaultData.image;
+
   // Merge with default data
   const faqData = {
     ...defaultData,
     ...data,
+    image: resolvedImage,
     questions: data?.items || data?.questions || defaultData.questions,
   };
   return (

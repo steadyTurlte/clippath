@@ -152,6 +152,23 @@ const PricingPlan = ({ data }: PricingPlanProps) => {
         .pricing-main__single:hover {
           transform: translateY(-5px);
           box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+          background-color: #4569e7;
+        }
+
+        .pricing-main__single:hover .feature-item {
+          color: #ffffff;
+        }
+
+        .pricing-main__single:hover .feature-item:before {
+          color: #ffffff;
+        }
+
+        .pricing-main__single:hover .content h4 {
+          color: #ffffff;
+        }
+
+        .pricing-main__single:hover .paragraph p {
+          color: rgba(255, 255, 255, 0.85);
         }
 
         .pricing-main__single--recommended {

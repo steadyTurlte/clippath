@@ -1,7 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import Thumb from "public/images/trial-thumb.png";
-import Link from "next/link";
 
 interface TrialData {
   title?: string;
@@ -14,12 +13,46 @@ interface TrialProps {
 }
 
 const Trial = ({ data }: TrialProps) => {
-  // Default data
   const trialData = data || {
     title: "Get Started With the free trail",
     description: "Welcome to our professional clipping path service, where we provide high-quality and affordable image editing solutions to businesses and individuals around the world.",
     image: ""
   };
+
+  const [form, setForm] = useState({ name: '', email: '', service: '', message: '', cloudLink: '', termsAccepted: false });
+  const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [statusMessage, setStatusMessage] = useState('');
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name, value, type } = e.target;
+    setForm(prev => ({ ...prev, [name]: type === 'checkbox' ? (e.target as HTMLInputElement).checked : value }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatus('submitting');
+    setStatusMessage('');
+    try {
+      const res = await fetch('/api/trial/send-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      const json = await res.json();
+      if (res.ok && json.success) {
+        setStatus('success');
+        setStatusMessage(json.message);
+        setForm({ name: '', email: '', service: '', message: '', cloudLink: '', termsAccepted: false });
+      } else {
+        setStatus('error');
+        setStatusMessage(json.message || 'Something went wrong. Please try again.');
+      }
+    } catch {
+      setStatus('error');
+      setStatusMessage('Network error. Please try again.');
+    }
+  };
+
   return (
     <section className="section trial">
       <div className="container">
@@ -74,7 +107,17 @@ const Trial = ({ data }: TrialProps) => {
           </div>
           <div className="col-12 col-xl-6">
             <div className="trial__form">
-              <form action="#" method="post">
+              <form onSubmit={handleSubmit}>
+                {status === 'success' && (
+                  <div style={{ padding: '12px 16px', marginBottom: '16px', background: '#dcfce7', color: '#166534', borderRadius: '6px', borderLeft: '4px solid #22c55e' }}>
+                    {statusMessage}
+                  </div>
+                )}
+                {status === 'error' && (
+                  <div style={{ padding: '12px 16px', marginBottom: '16px', background: '#fee2e2', color: '#b91c1c', borderRadius: '6px', borderLeft: '4px solid #ef4444' }}>
+                    {statusMessage}
+                  </div>
+                )}
                 <div
                   className="form-group-wrapper "
                   data-aos="fade-up"
@@ -85,9 +128,11 @@ const Trial = ({ data }: TrialProps) => {
                     <label htmlFor="trialName">full name*</label>
                     <input
                       type="text"
-                      name="trial-name"
+                      name="name"
                       id="trialName"
                       placeholder="enter your name"
+                      value={form.name}
+                      onChange={handleChange}
                       required
                     />
                   </div>
@@ -95,29 +140,39 @@ const Trial = ({ data }: TrialProps) => {
                     <label htmlFor="trialEmail">email address*</label>
                     <input
                       type="email"
-                      name="trial-email"
+                      name="email"
                       id="trialEmail"
                       placeholder="enter your email"
+                      value={form.email}
+                      onChange={handleChange}
                       required
                     />
                   </div>
                 </div>
                 <div className="form-group-single">
                   <p>select service*</p>
-                  <select className="select-services">
-                    <option data-display="Please Select">Our Services</option>
-                    <option value="1">Background Remove</option>
-                    <option value="2">Clipping Path</option>
-                    <option value="3">Photo Manipulation</option>
-                    <option value="4">Multiple Background</option>
+                  <select
+                    name="service"
+                    className="select-services"
+                    value={form.service}
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="">Our Services</option>
+                    <option value="Background Remove">Background Remove</option>
+                    <option value="Clipping Path">Clipping Path</option>
+                    <option value="Photo Manipulation">Photo Manipulation</option>
+                    <option value="Multiple Background">Multiple Background</option>
                   </select>
                 </div>
                 <div className="form-group-single">
                   <label htmlFor="trialMessage">your message</label>
                   <textarea
-                    name="trial-message"
+                    name="message"
                     id="trialMessage"
                     placeholder="Type Here"
+                    value={form.message}
+                    onChange={handleChange}
                   ></textarea>
                 </div>
                 <div className="drag">
@@ -135,21 +190,33 @@ const Trial = ({ data }: TrialProps) => {
                 <div className="form-group-single">
                   <input
                     type="text"
-                    name="trail-link"
-                    id="trailLink"
+                    name="cloudLink"
+                    id="trialCloudLink"
                     placeholder="paste the link here"
+                    value={form.cloudLink}
+                    onChange={handleChange}
                   />
                 </div>
                 <div className="group-radio">
-                  <input type="checkbox" name="read-terms" id="readTerms" />
+                  <input
+                    type="checkbox"
+                    name="termsAccepted"
+                    id="readTerms"
+                    checked={form.termsAccepted}
+                    onChange={handleChange}
+                  />
                   <label htmlFor="readTerms">
                     I have read and agree to the Terms & Conditions
                   </label>
                 </div>
                 <div className="cta__group">
-                  <Link href="/contact" className="btn btn--primary">
-                    Submit Now
-                  </Link>
+                  <button
+                    type="submit"
+                    className="btn btn--primary"
+                    disabled={status === 'submitting'}
+                  >
+                    {status === 'submitting' ? 'Submitting...' : 'Submit Now'}
+                  </button>
                 </div>
               </form>
             </div>
