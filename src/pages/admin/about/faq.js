@@ -32,14 +32,16 @@ const AboutFaqEditor = () => {
           setFaqData({
             ...data,
             image: data.image.url || '',
-            imagePublicId: data.image.publicId || ''
+            imagePublicId: data.image.publicId || '',
+            questions: data.questions || []
           });
         } else {
           // Old format or no image
           setFaqData({
             ...data,
             image: data.image || '',
-            imagePublicId: data.imagePublicId || ''
+            imagePublicId: data.imagePublicId || '',
+            questions: data.questions || []
           });
         }
         
