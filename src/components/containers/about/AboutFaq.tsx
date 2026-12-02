@@ -63,10 +63,10 @@ const AboutFaq = ({ data }: AboutFaqProps) => {
     ],
   };
 
-  const resolvedImage =
+  const resolvedImage: string =
     data?.image && typeof data.image === "object"
-      ? data.image.url || defaultData.image
-      : data?.image || defaultData.image;
+      ? (data.image.url ?? defaultData.image)
+      : (typeof data?.image === "string" ? data.image : defaultData.image);
 
   // Merge with default data
   const faqData = {
@@ -87,7 +87,7 @@ const AboutFaq = ({ data }: AboutFaqProps) => {
               data-aos-delay="100"
             >
               <Image
-                src={faqData.image || Thumb}
+                src={resolvedImage || Thumb}
                 alt="FAQ Image"
                 width={400}
                 height={500}
